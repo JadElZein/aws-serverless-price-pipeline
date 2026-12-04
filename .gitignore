@@ -1,2 +1,6 @@
 .env
 raw/
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
