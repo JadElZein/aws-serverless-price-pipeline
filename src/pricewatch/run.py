@@ -1,5 +1,11 @@
+import re
+
 from pricewatch.decide import decide
 from pricewatch.parse import parse_game
+
+
+def clean(text):
+    return re.sub(r"(?<![0-9])[0-9]{12}(?![0-9])", "ACCOUNT", text)
 
 
 def process(record, store, margin_pct):
@@ -33,4 +39,4 @@ def run_once(entries, resolve, fetch_prices, store, notify, shop_ids, margin_pct
                 alerts.append({"name": names.get(record["game_id"], record["game_id"]), **record})
     if alerts:
         notify(alerts)
-    return {"alerts": len(alerts), "problems": problems}
+    return {"alerts": len(alerts), "problems": [clean(p) for p in problems]}
