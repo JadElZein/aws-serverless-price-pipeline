@@ -16,6 +16,11 @@ def process(record, store, margin_pct):
     return alert and updated
 
 
+def undo(alert, store):
+    kept = {k: alert[k] for k in ("game_id", "shop_id", "price_cents", "store_low_cents", "timestamp")}
+    store.update_latest({**kept, "in_zone": False}, {**kept, "in_zone": True})
+
+
 def run_once(entries, resolve, fetch_prices, store, notify, shop_ids, margin_pct=30):
     problems = []
     alerts = []
@@ -38,5 +43,13 @@ def run_once(entries, resolve, fetch_prices, store, notify, shop_ids, margin_pct
             if alert:
                 alerts.append({"name": names.get(record["game_id"], record["game_id"]), **record})
     if alerts:
-        notify(alerts)
+        try:
+            notify(alerts)
+        except Exception:
+            for alert in alerts:
+                try:
+                    undo(alert, store)
+                except Exception:
+                    print(f"could not undo {alert['game_id']}/{alert['shop_id']}")
+            raise
     return {"alerts": len(alerts), "problems": [clean(p) for p in problems]}

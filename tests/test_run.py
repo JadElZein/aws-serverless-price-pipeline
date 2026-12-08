@@ -1,3 +1,4 @@
+import pytest
 from pricewatch.run import run_once
 
 SHOPS = {61}
@@ -124,3 +125,47 @@ def test_bad_record_is_reported_and_the_rest_continue():
     result = go([broken, game("g2")], FakeStore(), sent)
     assert result["alerts"] == 1
     assert len(result["problems"]) == 1
+
+
+def failing_notify(alerts):
+    raise RuntimeError("sns down")
+
+
+def test_failed_email_undoes_the_flag_so_the_retry_alerts_again():
+    store, sent = FakeStore(), []
+    with pytest.raises(RuntimeError):
+        run_once(
+            ENTRIES,
+            resolve=lambda ids: {"app/1": "g1", "app/2": "g2"},
+            fetch_prices=lambda uuids: [game()],
+            store=store,
+            notify=failing_notify,
+            shop_ids=SHOPS,
+        )
+    assert store.latest[("g1", 61)]["in_zone"] is False
+    result = go([game()], store, sent)
+    assert result["alerts"] == 1
+    assert len(sent) == 1
+
+
+class UndoFailsForG1(FakeStore):
+    def update_latest(self, new, previous):
+        if new["game_id"] == "g1" and new["in_zone"] is False:
+            raise RuntimeError("dynamo down")
+        return super().update_latest(new, previous)
+
+
+def test_one_failed_undo_does_not_stop_the_others(capsys):
+    store = UndoFailsForG1()
+    with pytest.raises(RuntimeError, match="sns down"):
+        run_once(
+            ENTRIES,
+            resolve=lambda ids: {"app/1": "g1", "app/2": "g2"},
+            fetch_prices=lambda uuids: [game("g1"), game("g2")],
+            store=store,
+            notify=failing_notify,
+            shop_ids=SHOPS,
+        )
+    assert store.latest[("g1", 61)]["in_zone"] is True
+    assert store.latest[("g2", 61)]["in_zone"] is False
+    assert "could not undo g1/61" in capsys.readouterr().out
