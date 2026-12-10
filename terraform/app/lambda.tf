@@ -1,3 +1,8 @@
+variable "margin_pct" {
+  type    = number
+  default = 30
+}
+
 data "aws_caller_identity" "current" {}
 
 data "archive_file" "lambda" {
@@ -85,7 +90,7 @@ resource "aws_lambda_function" "pipeline" {
       FAILED_RECORDS_URL = aws_sqs_queue.failed_records.url
       RAW_BUCKET         = aws_s3_bucket.raw.bucket
       WATCHLIST_PATH     = "/var/task/config/watchlist.json"
-      MARGIN_PCT         = "30"
+      MARGIN_PCT         = tostring(var.margin_pct)
     }
   }
 
