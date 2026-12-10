@@ -74,10 +74,11 @@ resource "aws_s3_bucket_policy" "raw" {
 }
 
 resource "aws_dynamodb_table" "prices" {
-  name         = "price-pipeline"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "pk"
-  range_key    = "sk"
+  deletion_protection_enabled = true
+  name                        = "price-pipeline"
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "pk"
+  range_key                   = "sk"
 
   attribute {
     name = "pk"
