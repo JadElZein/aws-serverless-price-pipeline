@@ -14,7 +14,7 @@ data "archive_file" "lambda" {
 
 resource "aws_cloudwatch_log_group" "pipeline" {
   name              = "/aws/lambda/price-pipeline"
-  retention_in_days = 30
+  retention_in_days = 365
 }
 
 data "aws_iam_policy_document" "lambda_trust" {

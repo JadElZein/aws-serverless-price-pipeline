@@ -3,6 +3,7 @@ resource "random_id" "suffix" {
 }
 
 resource "aws_s3_bucket" "raw" {
+  # checkov:skip=CKV_AWS_21: objects are written once and expire after 30 days
   bucket        = "jadelzein-price-pipeline-raw-${random_id.suffix.hex}"
   force_destroy = true
 }
@@ -39,6 +40,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "raw" {
     expiration {
       days = 30
     }
+  }
+
+  rule {
+    id     = "abort-incomplete-uploads"
+    status = "Enabled"
+
+    filter {}
 
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
