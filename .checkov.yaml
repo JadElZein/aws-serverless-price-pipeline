@@ -1,0 +1,27 @@
+directory:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # the account concurrency limit is 10, so reserving concurrency is not possible
+  - CKV_AWS_115
+  # failed runs go to an SQS queue through an on-failure destination
+  - CKV_AWS_116
+  # the function only calls a public API, a VPC would need a NAT gateway
+  - CKV_AWS_117
+  # one developer deploying from a trusted machine
+  - CKV_AWS_272
+  # logs are enough for one run a day
+  - CKV_AWS_50
+  # default AWS encryption is on, the data is public prices and the secret lives in SSM
+  - CKV_AWS_119
+  - CKV_AWS_145
+  - CKV_AWS_158
+  - CKV_AWS_173
+  - CKV_AWS_297
+  # alarms cannot publish to a topic encrypted with the AWS managed key
+  - CKV_AWS_26
+  # private single-region buckets that only the Lambda or Terraform write to
+  - CKV_AWS_144
+  - CKV_AWS_18
+  - CKV2_AWS_62
