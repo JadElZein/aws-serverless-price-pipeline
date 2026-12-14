@@ -1,10 +1,20 @@
+KEY_SHOPS = {6, 36}
+
+
 class BadRecord(ValueError):
     pass
 
 
+def key_platforms(deal):
+    drm = deal.get("drm")
+    if not isinstance(drm, list):
+        return []
+    return [d["name"] for d in drm if isinstance(d, dict) and d.get("name")]
+
+
 def parse_deal(game, deal):
     try:
-        return {
+        record = {
             "game_id": game["id"],
             "shop_id": deal["shop"]["id"],
             "shop": deal["shop"]["name"],
@@ -19,6 +29,11 @@ def parse_deal(game, deal):
         }
     except (KeyError, TypeError) as e:
         raise BadRecord(f"missing or wrong field: {e}") from e
+    if record["shop_id"] in KEY_SHOPS:
+        platforms = key_platforms(deal)
+        if platforms:
+            record["key_for"] = ", ".join(platforms)
+    return record
 
 
 def parse_game(game, shop_ids):

@@ -41,3 +41,15 @@ def test_body_states_the_margin_and_credits_itad():
     _, body = format_email([alert()], 30)
     assert "within 30%" in body
     assert "IsThereAnyDeal" in body
+
+
+def test_key_store_is_labelled_with_its_platform():
+    a = alert(shop="Fanatical")
+    a["key_for"] = "Steam"
+    _, body = format_email([a], 30)
+    assert "Fanatical (Steam key): 8.45 CAD (regular 32.50 CAD, 74% off). Lowest ever on Fanatical: 8.12 CAD." in body
+
+
+def test_regular_store_has_no_key_label():
+    _, body = format_email([alert(shop="Steam")], 30)
+    assert " key)" not in body

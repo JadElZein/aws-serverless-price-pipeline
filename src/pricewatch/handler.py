@@ -11,7 +11,7 @@ from pricewatch.sns_notifier import SnsNotifier
 from pricewatch.sqs_reporter import SqsReporter
 from pricewatch.watchlist import load_watchlist
 
-SHOP_IDS = (61, 16, 35)
+SHOP_IDS = (61, 16, 35, 6, 36)
 
 
 def run(env, session, itad_factory=ItadClient):
