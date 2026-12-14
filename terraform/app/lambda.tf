@@ -1,6 +1,6 @@
 variable "margin_pct" {
   type    = number
-  default = 30
+  default = 40
 }
 
 data "aws_caller_identity" "current" {}
