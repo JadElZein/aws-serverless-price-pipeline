@@ -96,3 +96,40 @@ def test_missing_deals_field_is_an_error():
     records, errors = parse_game(game, SHOPS)
     assert records == []
     assert len(errors) == 1
+
+
+def test_key_shop_gets_platform_note():
+    deal = make_deal(6, "Fanatical")
+    deal["drm"] = [{"id": 61, "name": "Steam"}]
+    records, errors = parse_game(make_game(deal), {6})
+    assert errors == []
+    assert records[0]["key_for"] == "Steam"
+
+
+def test_regular_shop_gets_no_platform_note():
+    deal = make_deal(61, "Steam")
+    deal["drm"] = [{"id": 61, "name": "Steam"}]
+    records, _ = parse_game(make_game(deal), {61})
+    assert "key_for" not in records[0]
+
+
+def test_key_shop_without_drm_still_parses():
+    records, errors = parse_game(make_game(make_deal(36, "GreenManGaming")), {36})
+    assert errors == []
+    assert "key_for" not in records[0]
+
+
+def test_odd_drm_is_ignored():
+    for odd in ("Steam", [None, {"id": 1}], []):
+        deal = make_deal(6, "Fanatical")
+        deal["drm"] = odd
+        records, errors = parse_game(make_game(deal), {6})
+        assert errors == []
+        assert "key_for" not in records[0]
+
+
+def test_several_platforms_are_joined():
+    deal = make_deal(36, "GreenManGaming")
+    deal["drm"] = [{"id": 61, "name": "Steam"}, {"id": 16, "name": "Epic"}]
+    records, _ = parse_game(make_game(deal), {36})
+    assert records[0]["key_for"] == "Steam, Epic"

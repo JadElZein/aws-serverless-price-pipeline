@@ -5,6 +5,12 @@ def money(cents, currency):
     return f"{cents / 100:.2f} {currency}"
 
 
+def shop_label(deal):
+    if deal.get("key_for"):
+        return f"{deal['shop']} ({deal['key_for']} key)"
+    return deal["shop"]
+
+
 def format_email(alerts, margin_pct):
     by_game = defaultdict(list)
     for a in alerts:
@@ -16,7 +22,7 @@ def format_email(alerts, margin_pct):
         lines.append(name)
         for d in deals:
             lines.append(
-                f"  {d['shop']}: {money(d['price_cents'], d['currency'])} "
+                f"  {shop_label(d)}: {money(d['price_cents'], d['currency'])} "
                 f"(regular {money(d['regular_cents'], d['currency'])}, {d['cut']}% off). "
                 f"Lowest ever on {d['shop']}: {money(d['store_low_cents'], d['currency'])}."
             )
